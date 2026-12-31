@@ -16,6 +16,7 @@ read Ryanair's prices.
 ## Use it
 
 - Choose where you fly from. Leave **Go to** empty to get suggestions, cheapest first.
+- **Fly home to** can be a different airport from the one you left. Leave it empty to use the same ones.
 - **Any weekend between** scans every weekend in a period. **My exact dates** checks one trip.
 - The **range** slider sets how far apart the two cities can be, from 25 to 400 km. Moving it updates the results.
 - Trips to countries you have not visited come first. Edit the list on the page; `data/visited.json` is the starting list.

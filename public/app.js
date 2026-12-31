@@ -16,14 +16,17 @@ const now = new Date();
 const year = now.getMonth() > 2 ? now.getFullYear() + 1 : now.getFullYear();
 const first = new Date(year, 1, 1);
 const base = {
-  from: [], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [4, 5, 6],
+  from: ['STN', 'LTN', 'LGW', 'LHR', 'LCY', 'SEN'], home: ['BHX'], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [4, 5], backDays: [0], backAfter: '12:00',
   minNights: 2, maxNights: 3, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '', been: visited, order: 'new',
 };
 let s = { ...base };
-try { s = { ...base, ...JSON.parse(localStorage.getItem('trip-search') || '{}') }; } catch { /* start fresh */ }
+try {
+  const old = JSON.parse(localStorage.getItem('trip-search') || '{}');   // earlier version: keep only the countries and key
+  s = { ...base, been: old.been || visited, token: old.token || '', ...JSON.parse(localStorage.getItem('trip-search-2') || '{}') };
+} catch { /* start fresh */ }
 if (s.start < iso(now) || s.end <= s.start) { s.start = base.start; s.end = base.end; }
-s.from = s.from.filter((c) => airports[c]); s.to = s.to.filter((c) => airports[c]);
-const save = () => { try { localStorage.setItem('trip-search', JSON.stringify(s)); } catch { /* private window */ } };
+s.from = s.from.filter((c) => airports[c]); s.to = s.to.filter((c) => airports[c]); s.home = s.home.filter((c) => airports[c]);
+const save = () => { try { localStorage.setItem('trip-search-2', JSON.stringify(s)); } catch { /* private window */ } };
 
 // ---- airport pickers
 function picker(id, key) {
@@ -32,7 +35,7 @@ function picker(id, key) {
   const plain = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const draw = () => {
     chips.innerHTML = s[key].map((c) => `<button type="button" class="chip" data-c="${c}" aria-label="Remove ${esc(city(c))}">${esc(city(c))}</button>`).join('');
-    input.placeholder = s[key].length ? 'Add another' : key === 'to' ? 'Anywhere' : 'City or airport';
+    input.placeholder = s[key].length ? 'Add another' : key === 'to' ? 'Anywhere' : key === 'home' ? 'Same as fly from' : 'City or airport';
   };
   const menu = () => {
     const q = plain(input.value.trim());
@@ -60,9 +63,13 @@ function picker(id, key) {
   draw();
   return draw;
 }
-const drawFrom = picker('from', 'from'), drawTo = picker('to', 'to');
+const drawFrom = picker('from', 'from'), drawTo = picker('to', 'to'), drawHome = picker('home', 'home');
 $('quick').innerHTML = Object.keys(GROUPS).map((g) => `<button type="button">${g}</button>`).join('');
 $('quick').onclick = (e) => { const g = GROUPS[e.target.textContent]; if (g) { s.from = g.filter((c) => airports[c]); drawFrom(); save(); drawIdeas(); } };
+
+const HOMES = { Birmingham: () => ['BHX'], 'Birmingham or London': () => ['BHX', ...GROUPS['All London']], 'Same as fly from': () => [] };
+$('homeQuick').innerHTML = Object.keys(HOMES).map((g) => `<button type="button">${g}</button>`).join('');
+$('homeQuick').onclick = (e) => { const g = HOMES[e.target.textContent]; if (g) { s.home = g(); drawHome(); save(); } };
 
 // ---- countries already visited
 const names = new Intl.DisplayNames('en', { type: 'region' });
@@ -70,7 +77,7 @@ const country = (c) => names.of(c);
 const allCountries = [...new Set([...Object.values(airports).map((a) => a.country), ...visited])].sort((a, b) => country(a).localeCompare(country(b)));
 /** Countries on this trip that would be a first visit. */
 const newOn = (a, b) => [...new Set([airports[a].country, airports[b].country])]
-  .filter((c) => !s.been.includes(c) && !s.from.some((h) => airports[h].country === c));
+  .filter((c) => !s.been.includes(c) && ![...s.from, ...s.home].some((h) => airports[h].country === c));
 function drawBeen() {
   $('beenCount').textContent = s.been.length;
   $('been').innerHTML = [...s.been].sort((a, b) => country(a).localeCompare(country(b)))
@@ -82,10 +89,10 @@ $('been').onclick = (e) => { const c = e.target.dataset.c; if (c) { s.been = s.b
 $('addBeen').onchange = (e) => { if (e.target.value) { s.been = [...s.been, e.target.value]; beenChanged(); } };
 
 // ---- other fields
-$('days').innerHTML = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']]
+$('days').innerHTML = $('backDays').innerHTML = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']]
   .map(([n, t]) => `<button type="button" data-d="${n}">${t}</button>`).join('');
 $('minNights').innerHTML = $('maxNights').innerHTML = Array.from({ length: 10 }, (_, i) => `<option>${i + 1}</option>`).join('');
-for (const id of ['start', 'end', 'after', 'currency', 'minNights', 'maxNights', 'token', 'maxKm']) {
+for (const id of ['start', 'end', 'after', 'backAfter', 'currency', 'minNights', 'maxNights', 'token', 'maxKm']) {
   $(id).value = s[id];
   $(id).addEventListener('input', () => {
     s[id] = ['minNights', 'maxNights', 'maxKm'].includes(id) ? Number($(id).value) : $(id).value;
@@ -97,9 +104,9 @@ for (const id of ['start', 'end', 'after', 'currency', 'minNights', 'maxNights',
 for (const id of ['openJaw', 'sameHome', 'flex']) {
   $(id).checked = s[id]; $(id).onchange = () => { s[id] = $(id).checked; show(); save(); };
 }
-$('days').onclick = (e) => {
+for (const id of ['days', 'backDays']) $(id).onclick = (e) => {
   const d = e.target.dataset.d; if (d === undefined) return;
-  s.days = s.days.includes(+d) ? s.days.filter((x) => x !== +d) : [...s.days, +d]; show(); save();
+  s[id] = s[id].includes(+d) ? s[id].filter((x) => x !== +d) : [...s[id], +d]; show(); save();
 };
 document.querySelectorAll('[name=mode]').forEach((r) => {
   r.checked = r.value === s.mode; r.onchange = () => { s.mode = r.value; show(); save(); };
@@ -110,7 +117,7 @@ function show() {
   document.querySelectorAll('.exact').forEach((e) => { e.hidden = !exact; });
   $('startLabel').textContent = exact ? 'Fly out' : 'Earliest'; $('endLabel').textContent = exact ? 'Fly back' : 'Latest';
   $('minNights').value = s.minNights; $('maxNights').value = s.maxNights;
-  document.querySelectorAll('#days button').forEach((b) => b.setAttribute('aria-pressed', String(s.days.includes(+b.dataset.d))));
+  for (const id of ['days', 'backDays']) for (const b of $(id).children) b.setAttribute('aria-pressed', String(s[id].includes(+b.dataset.d)));
   $('kmOut').textContent = `${s.maxKm} km`; $('maxKm').disabled = !s.openJaw;
   document.querySelector('.range').classList.toggle('off', !s.openJaw);
   $('kmHint').textContent = s.openJaw
@@ -174,6 +181,7 @@ const skyscanner = (f) => `https://www.skyscanner.net/transport/flights/${f.from
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noreferrer">${esc(text)}</a>`;
 const book = (f) => (f.source === 'ryanair' ? ryanairUrl(f) : f.link || google(f));
 const clock = (f) => f.dep.slice(11) + (f.arr ? ` to ${f.arr.slice(11)}` : '');
+const late = (f) => f.arr && (f.arr.slice(11) >= '22:30' || f.arr.slice(0, 10) > f.dep.slice(0, 10));
 const tags = (c) => places[c]?.[0] || '';
 
 function card(t) {
@@ -184,7 +192,7 @@ function card(t) {
   const fresh = newOn(t.a, t.b);
   const temp = places[t.a]?.[1];
   const sameBooking = !two && o.out.source === 'ryanair' && o.back.source === 'ryanair' && o.out.from === o.back.to;
-  const leg = (f, label) => `<div class="leg"><b>${label} ${esc(day(f.dep))}</b>${esc(city(f.from))} to ${esc(city(f.to))}<span>${esc(clock(f))}, ${esc(f.airline)}, ${esc(money(f.price))}</span></div>`;
+  const leg = (f, label) => `<div class="leg"><b>${label} ${esc(day(f.dep))}</b>${esc(city(f.from))} to ${esc(city(f.to))}<span>${esc(clock(f))}${late(f) ? ' (lands late)' : ''}, ${esc(f.airline)}, ${esc(money(f.price))}</span></div>`;
   return `<li class="trip"><div class="price">${esc(money(t.total))}<small>${o.nights} night${o.nights > 1 ? 's' : ''}, both flights</small></div>
   <div><h3>${esc(two ? `${city(t.a)}, then home from ${city(t.b)}` : city(t.a))}</h3>
   ${fresh.length ? `<span class="new">New: ${esc(fresh.map(country).join(' and '))}</span>` : ''}

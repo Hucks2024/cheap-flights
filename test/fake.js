@@ -20,7 +20,9 @@ export function fake({ down = false } = {}) {
       }) } });
     }
     if (u.pathname.endsWith('/oneWayFares')) {
-      const d = q.get('outboundDepartureDateFrom');
+      const d = q.get('outboundDepartureDateFrom'), at = q.get('departureAirportIataCode');
+      if (ROUTES.includes(at)) return json({ fares: ['STN', 'BHX'].map((c) => ({ outbound: { departureAirport: ap(at), arrivalAirport: ap(c),
+        departureDate: `${d}T21:00:00`, arrivalDate: `${d}T23:00:00`, flightNumber: 'FR2', price: { value: 50, currencyCode: cur } } })) });
       return json({ fares: ROUTES.filter((c) => c !== 'SCQ').map((c, i) => ({ outbound: { departureAirport: ap(q.get('departureAirportIataCode')), arrivalAirport: ap(c),
         departureDate: `${d}T07:00:00`, arrivalDate: `${d}T10:00:00`, flightNumber: 'FR1', price: { value: 15 + i, currencyCode: cur } } })) });
     }

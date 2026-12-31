@@ -56,6 +56,18 @@ test('switching off a different city home gives plain returns', async () => {
   const r = await search(plan(ask({ openJaw: false })));
   assert.ok(r.trips.length && r.trips.every((t) => t.a === t.b));
 });
+test('flies home to a different airport, on the chosen day', async () => {
+  const p = plan(ask({ days: [4, 5], backDays: [0], home: ['BHX'] }));
+  assert.ok(p.dates.length && p.dates.every((d) => new Date(d.back).getUTCDay() === 0));
+  const r = await search(p);
+  assert.ok(r.trips.length);
+  for (const t of r.trips) for (const o of t.options) assert.deepEqual([o.out.from, o.back.to], ['STN', 'BHX']);
+});
+test('when the cheapest flight home is too early, a later one is used', async () => {
+  const r = await search(plan(ask({ backAfter: '19:00' })));
+  assert.ok(r.trips.length);
+  for (const t of r.trips) for (const o of t.options) { assert.equal(o.back.dep.slice(11), '21:00'); assert.equal(o.back.price, 50); }
+});
 test('same home airport option', () => {
   const p = plan(ask({ from: ['STN', 'LTN'], sameHome: true })), { out, back } = p.dates[0];
   const f = (from, to, d) => ({ from, to, dep: `${d}T10:00`, price: 9, airline: 'X' });

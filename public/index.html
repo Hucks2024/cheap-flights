@@ -27,6 +27,13 @@
         <ul id="toList" class="menu" role="listbox" hidden></ul></div>
       <p class="hint">Leave empty to see the cheapest places.</p>
     </div>
+    <div class="field wide">
+      <label for="home">Fly home to</label>
+      <div class="pick" id="homeBox"><span class="chips" id="homeChips"></span>
+        <input id="home" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="homeList">
+        <ul id="homeList" class="menu" role="listbox" hidden></ul></div>
+      <div class="quick" id="homeQuick"></div>
+    </div>
 
     <div class="seg" role="radiogroup" aria-label="How to search">
       <label><input type="radio" name="mode" value="weekends" checked><span>Any weekend between</span></label>
@@ -37,6 +44,8 @@
       <div class="field"><label for="start" id="startLabel">Earliest</label><input type="date" id="start" required></div>
       <div class="field"><label for="end" id="endLabel">Latest</label><input type="date" id="end" required></div>
       <div class="field weekends"><span class="lab" id="daysLab">Leave on</span><div class="days" id="days" role="group" aria-labelledby="daysLab"></div></div>
+      <div class="field weekends"><span class="lab" id="backLab">Home on</span><div class="days" id="backDays" role="group" aria-labelledby="backLab"></div></div>
+      <div class="field"><label for="backAfter">Flight home after</label><input type="time" id="backAfter"></div>
       <div class="field weekends"><label for="minNights">Nights</label>
         <div class="nights"><select id="minNights"></select><span>to</span><select id="maxNights" aria-label="Most nights"></select></div></div>
       <label class="check exact" hidden><input type="checkbox" id="flex"> Also try a day either side</label>
