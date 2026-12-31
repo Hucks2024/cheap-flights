@@ -44,6 +44,7 @@
       <div class="field"><label for="start" id="startLabel">Earliest</label><input type="date" id="start" required></div>
       <div class="field"><label for="end" id="endLabel">Latest</label><input type="date" id="end" required></div>
       <div class="field weekends"><span class="lab" id="daysLab">Leave on</span><div class="days" id="days" role="group" aria-labelledby="daysLab"></div></div>
+      <div class="field"><label for="workAfter">Mon–Thu, fly out after</label><input type="time" id="workAfter"></div>
       <div class="field weekends"><span class="lab" id="backLab">Home on</span><div class="days" id="backDays" role="group" aria-labelledby="backLab"></div></div>
       <div class="field"><label for="backAfter">Flight home after</label><input type="time" id="backAfter"></div>
       <div class="field weekends"><label for="minNights">Nights</label>
@@ -53,7 +54,7 @@
 
     <details id="more"><summary>More options</summary>
       <div class="row">
-        <div class="field"><label for="after">Leave home after</label><input type="time" id="after" value="00:00"></div>
+        <div class="field"><label for="after">Any day, fly out after</label><input type="time" id="after" value="00:00"></div>
         <div class="field"><label for="currency">Currency</label><select id="currency"><option value="GBP">£ GBP</option><option value="EUR">€ EUR</option></select></div>
         <label class="check"><input type="checkbox" id="sameHome"> Return to the same home airport</label>
         <label class="check"><input type="checkbox" id="fresh"> Ignore saved prices (use after switching a VPN on)</label>

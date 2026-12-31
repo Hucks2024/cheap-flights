@@ -16,7 +16,7 @@ const now = new Date();
 const year = now.getMonth() > 2 ? now.getFullYear() + 1 : now.getFullYear();
 const first = new Date(year, 1, 1);
 const base = {
-  from: ['STN', 'LTN', 'LGW', 'LHR', 'LCY', 'SEN'], home: ['BHX'], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [4, 5], backDays: [0], backAfter: '12:00',
+  from: ['STN', 'LTN', 'LGW', 'LHR', 'LCY', 'SEN'], home: ['BHX'], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [4, 5], backDays: [0], backAfter: '12:00', workAfter: '19:00',
   minNights: 2, maxNights: 3, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '', been: visited, order: 'new',
 };
 let s = { ...base };
@@ -92,7 +92,7 @@ $('addBeen').onchange = (e) => { if (e.target.value) { s.been = [...s.been, e.ta
 $('days').innerHTML = $('backDays').innerHTML = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']]
   .map(([n, t]) => `<button type="button" data-d="${n}">${t}</button>`).join('');
 $('minNights').innerHTML = $('maxNights').innerHTML = Array.from({ length: 10 }, (_, i) => `<option>${i + 1}</option>`).join('');
-for (const id of ['start', 'end', 'after', 'backAfter', 'currency', 'minNights', 'maxNights', 'token', 'maxKm']) {
+for (const id of ['start', 'end', 'after', 'backAfter', 'workAfter', 'currency', 'minNights', 'maxNights', 'token', 'maxKm']) {
   $(id).value = s[id];
   $(id).addEventListener('input', () => {
     s[id] = ['minNights', 'maxNights', 'maxKm'].includes(id) ? Number($(id).value) : $(id).value;

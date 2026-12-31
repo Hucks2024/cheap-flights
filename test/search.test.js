@@ -68,6 +68,13 @@ test('when the cheapest flight home is too early, a later one is used', async ()
   assert.ok(r.trips.length);
   for (const t of r.trips) for (const o of t.options) { assert.equal(o.back.dep.slice(11), '21:00'); assert.equal(o.back.price, 50); }
 });
+test('an after-work limit applies Monday to Thursday only', () => {
+  const p = plan(ask({ days: [4, 5], backDays: [0], workAfter: '19:00' }));
+  const f = (from, to, d, t) => ({ from, to, dep: `${d}T${t}`, price: 9, airline: 'X' });
+  const thu = p.dates.find((d) => d.nights === 3), fri = p.dates.find((d) => d.nights === 2);
+  const trips = (d, t) => combine(p, [f('STN', 'OPO', d.out, t)], [f('OPO', 'STN', d.back, '18:00')]).length;
+  assert.deepEqual([trips(thu, '13:00'), trips(thu, '19:30'), trips(fri, '06:00')], [0, 1, 1]);
+});
 test('same home airport option', () => {
   const p = plan(ask({ from: ['STN', 'LTN'], sameHome: true })), { out, back } = p.dates[0];
   const f = (from, to, d) => ({ from, to, dep: `${d}T10:00`, price: 9, airline: 'X' });
