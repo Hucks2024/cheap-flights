@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { airports, ideas, InputError, plan, search } from './lib/search.js';
+import { airports, ideas, InputError, plan, search, visited } from './lib/search.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -8,7 +8,7 @@ const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/ja
 
 const places = JSON.stringify({
   airports: Object.fromEntries(Object.entries(airports).map(([c, a]) => [c, { city: a.city, name: a.name, country: a.country }])),
-  places: ideas.places,
+  places: ideas.places, visited,
   routes: ideas.routes.map(([a, b, title, text]) => ({ a, b, title, text, km: airports[a].near[b] })),
 });
 

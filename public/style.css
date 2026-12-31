@@ -81,3 +81,11 @@ dl{max-width:75ch;margin:12px 0 0}dt{font-weight:600;margin-top:14px}dd{margin:0
 @media(max-width:640px){form{grid-template-columns:minmax(0,1fr)}.row .field{flex:1 1 140px}.row input[type=date]{width:100%}#go{width:100%}
 .row .field.weekends{flex-basis:100%}.days button{flex:1;min-width:0;padding:0}
 .trip{grid-template-columns:minmax(0,1fr)}.legs,.legs.two{grid-template-columns:minmax(0,1fr);gap:12px}.leg{border-top:0!important;border-left:5px solid var(--sign);padding:0 0 0 12px}.leg.road{border-left:5px dashed #e0a800}}
+.been{background:var(--panel);padding-block:0 14px}
+.chiplist{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.been select{max-width:280px;margin-top:6px;display:block}
+.new{font-style:normal;display:inline-block;background:var(--go);color:#101820;font-weight:600;font-size:14px;border-radius:4px;padding:2px 9px;margin-top:6px}
+#lands{margin-top:16px}#lands p{font-weight:600;margin:0 0 6px}
+#lands div{display:flex;flex-wrap:wrap;gap:6px}
+#lands button{min-height:44px;border:0;border-radius:6px;background:var(--panel);color:inherit;padding:6px 12px}
+#lands button[aria-pressed=true]{background:var(--go);color:#101820}

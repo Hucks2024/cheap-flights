@@ -65,10 +65,20 @@
     <p class="hint" id="kmHint"></p></div>
 </section>
 
+<section class="band been">
+  <details><summary>Countries you’ve been to (<span id="beenCount"></span>)</summary>
+    <p class="hint">Anywhere else counts as new, apart from the country you fly from. Select a country to remove it.</p>
+    <div class="chiplist" id="been"></div>
+    <label for="addBeen">Add a country</label> <select id="addBeen"></select>
+  </details>
+</section>
+
 <main class="band">
   <section id="results" hidden aria-live="polite">
     <div id="status"></div>
     <div id="tools" hidden>
+      <div id="lands" role="group" aria-label="Cheapest new countries"></div>
+      <div class="filters" id="fresher" role="group" aria-label="New countries"></div>
       <div class="filters" id="kind" role="group" aria-label="Trip type"></div>
       <div class="filters" id="vibe" role="group" aria-label="Type of place"></div>
     </div>
@@ -77,7 +87,7 @@
   </section>
   <section id="ideas">
     <h2>Two-city trips worth a weekend</h2>
-    <p class="hint">Pick one to check its price for your dates, in either direction. Temperatures are rough daytime highs for February and March.</p>
+    <p class="hint">New countries come first. Pick one to check its price for your dates, in either direction. Temperatures are rough daytime highs for February and March.</p>
     <ul id="ideaList"></ul>
   </section>
   <section id="tips">

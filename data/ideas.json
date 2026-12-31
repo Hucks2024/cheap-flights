@@ -22,7 +22,7 @@
     "CPH": ["city", 4], "ARN": ["city", 1], "NYO": ["city", 2], "OSL": ["city mountains", 1], "TRF": ["coast", 2],
     "RIX": ["city", 1], "VNO": ["city", 1], "KUN": ["city", 1], "TLL": ["city", 0], "DUB": ["city coast", 9],
     "ORK": ["coast", 9], "SNN": ["coast", 10], "KIR": ["coast mountains", 9], "NOC": ["coast", 8], "EDI": ["city", 8],
-    "GVA": ["mountains", 7], "GNB": ["mountains", 9]
+    "GOT": ["city coast", 4], "BZG": ["city", 5], "RBA": ["warm coast city", 18], "GVA": ["mountains", 7], "GNB": ["mountains", 9]
   },
   "routes": [
     ["SVQ", "AGP", "Tapas to beach", "Seville's old town, then the coast. Stop at Ronda and its gorge on the way."],
@@ -38,6 +38,12 @@
     ["FAO", "SVQ", "Algarve to Andalusia", "Sea cliffs, then a short bus over the border to Seville."],
     ["BIO", "SDR", "Green Spain", "Pintxos and the Guggenheim, then surf beaches along the north coast."],
     ["SNN", "KIR", "Wild Ireland", "Cliffs of Moher down to the Dingle peninsula. Good hitchhiking country."],
-    ["TSF", "TRS", "Venice to the edge", "Quiet winter Venice, then Trieste's grand cafés by the Slovenian border."]
+    ["TSF", "TRS", "Venice to the edge", "Quiet winter Venice, then Trieste's grand cafés by the Slovenian border."],
+    ["RAK", "ESU", "Marrakesh to the sea", "Souks and the Atlas mountains, then Essaouira's walled port. Frequent buses."],
+    ["FEZ", "RBA", "Old Morocco", "Fez's medina, then Rabat on the Atlantic. Trains run too, with Meknes on the way."],
+    ["KUN", "RIX", "Baltic hop", "Kaunas and its modernist streets, then Riga's old town. The Hill of Crosses is on the way."],
+    ["SBZ", "CLJ", "Transylvania", "Medieval Sibiu, then lively Cluj-Napoca, with Alba Iulia's citadel between."],
+    ["GDN", "BZG", "Northern Poland", "Gdańsk's waterfront, then Bydgoszcz. Stop at the giant castle in Malbork or at Toruń."],
+    ["CPH", "GOT", "Two Nordic cities", "Copenhagen, over the bridge to Sweden, then Gothenburg. Longer than 200 km; food and beds cost more."]
   ]
 }

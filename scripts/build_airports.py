@@ -50,7 +50,7 @@ NAMES = {'STN': 'London Stansted', 'LTN': 'London Luton', 'LGW': 'London Gatwick
          'OVD': 'Asturias', 'EAS': 'San Sebastián', 'VIT': 'Vitoria', 'LEN': 'León', 'MAH': 'Menorca',
          'FKB': 'Karlsruhe', 'LEJ': 'Leipzig', 'RLG': 'Rostock', 'PAD': 'Paderborn', 'KSF': 'Kassel', 'FMO': 'Münster',
          'HAJ': 'Hanover', 'GOT': 'Gothenburg', 'VST': 'Västerås', 'BMA': 'Stockholm Bromma', 'PDL': 'Azores Ponta Delgada',
-         'TER': 'Azores Terceira'}
+         'TER': 'Azores Terceira', 'OSR': 'Ostrava'}
 
 def km(a, b):
     p, q = math.radians(a['lat']), math.radians(b['lat'])

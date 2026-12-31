@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const { airports, places, routes } = await (await fetch('/api/places')).json();
+const { airports, places, routes, visited } = await (await fetch('/api/places')).json();
 const city = (c) => airports[c]?.city || c;
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -17,7 +17,7 @@ const year = now.getMonth() > 2 ? now.getFullYear() + 1 : now.getFullYear();
 const first = new Date(year, 1, 1);
 const base = {
   from: [], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [4, 5, 6],
-  minNights: 2, maxNights: 3, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '',
+  minNights: 2, maxNights: 3, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '', been: visited, order: 'new',
 };
 let s = { ...base };
 try { s = { ...base, ...JSON.parse(localStorage.getItem('trip-search') || '{}') }; } catch { /* start fresh */ }
@@ -46,7 +46,7 @@ function picker(id, key) {
     list.hidden = !q; input.setAttribute('aria-expanded', String(!!q));
     if (hits[at]) input.setAttribute('aria-activedescendant', `${id}-${hits[at]}`); else input.removeAttribute('aria-activedescendant');
   };
-  const add = (c) => { if (c && !s[key].includes(c)) s[key].push(c); input.value = ''; menu(); draw(); save(); };
+  const add = (c) => { if (c && !s[key].includes(c)) s[key].push(c); input.value = ''; menu(); draw(); save(); drawIdeas(); };
   input.oninput = () => { at = 0; menu(); };
   input.onkeydown = (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)); menu(); }
@@ -56,13 +56,30 @@ function picker(id, key) {
   };
   input.onblur = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); };
   list.onpointerdown = (e) => { e.preventDefault(); add(e.target.closest('li')?.dataset.c); };
-  chips.onclick = (e) => { const c = e.target.dataset.c; if (c) { s[key] = s[key].filter((x) => x !== c); draw(); save(); input.focus(); } };
+  chips.onclick = (e) => { const c = e.target.dataset.c; if (c) { s[key] = s[key].filter((x) => x !== c); draw(); save(); drawIdeas(); input.focus(); } };
   draw();
   return draw;
 }
 const drawFrom = picker('from', 'from'), drawTo = picker('to', 'to');
 $('quick').innerHTML = Object.keys(GROUPS).map((g) => `<button type="button">${g}</button>`).join('');
-$('quick').onclick = (e) => { const g = GROUPS[e.target.textContent]; if (g) { s.from = g.filter((c) => airports[c]); drawFrom(); save(); } };
+$('quick').onclick = (e) => { const g = GROUPS[e.target.textContent]; if (g) { s.from = g.filter((c) => airports[c]); drawFrom(); save(); drawIdeas(); } };
+
+// ---- countries already visited
+const names = new Intl.DisplayNames('en', { type: 'region' });
+const country = (c) => names.of(c);
+const allCountries = [...new Set([...Object.values(airports).map((a) => a.country), ...visited])].sort((a, b) => country(a).localeCompare(country(b)));
+/** Countries on this trip that would be a first visit. */
+const newOn = (a, b) => [...new Set([airports[a].country, airports[b].country])]
+  .filter((c) => !s.been.includes(c) && !s.from.some((h) => airports[h].country === c));
+function drawBeen() {
+  $('beenCount').textContent = s.been.length;
+  $('been').innerHTML = [...s.been].sort((a, b) => country(a).localeCompare(country(b)))
+    .map((c) => `<button type="button" class="chip" data-c="${c}" aria-label="Remove ${esc(country(c))}">${esc(country(c))}</button>`).join('');
+  $('addBeen').innerHTML = '<option value="">Choose…</option>' + allCountries.filter((c) => !s.been.includes(c)).map((c) => `<option value="${c}">${esc(country(c))}</option>`).join('');
+}
+const beenChanged = () => { save(); drawBeen(); drawIdeas(); if (result && !running) draw(); };
+$('been').onclick = (e) => { const c = e.target.dataset.c; if (c) { s.been = s.been.filter((x) => x !== c); beenChanged(); } };
+$('addBeen').onchange = (e) => { if (e.target.value) { s.been = [...s.been, e.target.value]; beenChanged(); } };
 
 // ---- other fields
 $('days').innerHTML = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']]
@@ -104,7 +121,7 @@ function ride(km) { const h = Math.max(0.5, Math.round((km / 65) * 2) / 2); retu
 show();
 
 // ---- search
-let result = null, running = null, shown = 20, kind = 'all', vibe = 'any', lastQuery = null;
+let result = null, running = null, shown = 20, kind = 'all', vibe = 'any', land = '', lastQuery = null;
 async function search(query) {
   running?.abort();
   const mine = running = new AbortController();
@@ -164,11 +181,13 @@ function card(t) {
 
   const single = two && result.trips.find((x) => x.a === t.a && x.b === t.a);
   const save = single ? single.total - t.total : 0;
+  const fresh = newOn(t.a, t.b);
   const temp = places[t.a]?.[1];
   const sameBooking = !two && o.out.source === 'ryanair' && o.back.source === 'ryanair' && o.out.from === o.back.to;
   const leg = (f, label) => `<div class="leg"><b>${label} ${esc(day(f.dep))}</b>${esc(city(f.from))} to ${esc(city(f.to))}<span>${esc(clock(f))}, ${esc(f.airline)}, ${esc(money(f.price))}</span></div>`;
   return `<li class="trip"><div class="price">${esc(money(t.total))}<small>${o.nights} night${o.nights > 1 ? 's' : ''}, both flights</small></div>
   <div><h3>${esc(two ? `${city(t.a)}, then home from ${city(t.b)}` : city(t.a))}</h3>
+  ${fresh.length ? `<span class="new">New: ${esc(fresh.map(country).join(' and '))}</span>` : ''}
   <p class="hint">${[temp !== undefined && `Around ${temp}°C${two && places[t.b] ? `, then ${places[t.b][1]}°C` : ''}`, save >= 1 && `${money(save)} less than the best return to ${city(t.a)}, before the bus fare`].filter(Boolean).map(esc).join(' · ')}</p>
   <div class="legs ${two ? '' : 'two'}">${leg(o.out, 'Out')}${two ? `<div class="leg road"><b>Bus or hitchhike</b>about ${Math.round(t.km[1] * 1.2 / 10) * 10} km by road<span>roughly ${ride(t.km[1] * 1.2)} on a bus</span></div>` : ''}${leg(o.back, 'Back')}</div>
   <div class="links">${sameBooking ? link(ryanairUrl(o.out, o.back), 'Book on Ryanair') : link(book(o.out), 'Book flight out') + link(book(o.back), 'Book flight back')}
@@ -184,30 +203,43 @@ function draw() {
   // Show each pair of cities once, in its cheaper direction.
   const seen = new Set();
   const pairs = trips.filter((t) => { const k = [t.a, t.b].sort().join(); return !seen.has(k) && seen.add(k); });
-  const list = pairs.filter((t) => (kind === 'all' || (kind === 'two') === (t.a !== t.b)) && fits(t));
+  // Cheapest trip that includes each new country; pairs are already cheapest first.
+  const lands = new Map();
+  for (const t of pairs) for (const c of newOn(t.a, t.b)) if (!lands.has(c)) lands.set(c, t.total);
+  if (!lands.has(land)) land = '';
+  $('lands').innerHTML = lands.size ? `<p>New countries, from the cheapest</p><div>${[...lands].map(([c, v]) => `<button type="button" data-c="${c}" aria-pressed="${c === land}">${esc(country(c))} <b>${esc(money(v))}</b></button>`).join('')}</div>` : '';
+  const list = pairs.filter((t) => (!land || newOn(t.a, t.b).includes(land)) && (s.order !== 'only' || newOn(t.a, t.b).length) && (kind === 'all' || (kind === 'two') === (t.a !== t.b)) && fits(t));
+  if (s.order === 'new') list.sort((x, y) => !!newOn(y.a, y.b).length - !!newOn(x.a, x.b).length || x.total - y.total);
+  const top = list[0] || pairs[0];
   const r = stats.ryanair, a = stats.aviasales;
   const bad = [r.failed && `${r.failed} of ${r.ok + r.failed} Ryanair checks failed (${r.error})`, a.failed && `${a.failed} of ${a.ok + a.failed} Aviasales checks failed (${a.error})`].filter(Boolean);
   const dead = !r.ok && !a.ok;
   $('status').innerHTML = dead
     ? '<h2>No prices could be loaded</h2>'
-    : `<h2>${pairs.length ? `Cheapest is ${esc(money((list[0] || pairs[0]).total))} to ${esc(city((list[0] || pairs[0]).a))}` : 'No trips found'}</h2><p class="hint">${pairs.length
+    : `<h2>${pairs.length ? `Cheapest ${s.order !== 'price' && newOn(top.a, top.b).length ? 'new country' : 'trip'} is ${esc(money(top.total))}: ${esc(top.a === top.b ? city(top.a) : `${city(top.a)} and ${city(top.b)}`)}` : 'No trips found'}</h2><p class="hint">${pairs.length
       ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult and can change before you book. ${a.enabled ? 'Aviasales prices can be up to two days old.' : 'Ryanair only; use “Compare airlines” on a trip to check the rest.'}`
       : 'Try a wider range, more nights, more home airports or different days.'}</p>`;
   if (bad.length) $('status').innerHTML += `<p class="warn">${esc(bad.join('. '))}. ${dead ? 'Check your internet connection, or turn off a VPN, and try again.' : 'Some cheaper trips may be missing.'}</p>`;
   $('tools').hidden = !pairs.length;
   const btn = (now, items) => items.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === now}">${t}</button>`).join('');
+  $('fresher').innerHTML = btn(s.order, [['new', 'New countries first'], ['only', 'New countries only'], ['price', 'Cheapest first']]);
   $('kind').innerHTML = btn(kind, [['all', 'All trips'], ['two', 'Two cities'], ['one', 'One place']]);
   $('vibe').innerHTML = btn(vibe, [['any', 'Anywhere'], ['warm', 'Warm'], ['coast', 'Coast'], ['city', 'City'], ['mountains', 'Mountains']]);
   $('trips').innerHTML = list.slice(0, shown).map(card).join('') || (pairs.length ? '<li class="trip">Nothing matches these filters.</li>' : '');
   $('moreTrips').hidden = list.length <= shown;
 }
+$('lands').onclick = (e) => { const c = e.target.closest('button')?.dataset.c; if (c) { land = land === c ? '' : c; shown = 20; draw(); } };
+$('fresher').onclick = (e) => { if (e.target.dataset.v) { s.order = e.target.dataset.v; shown = 20; save(); draw(); } };
 $('kind').onclick = (e) => { if (e.target.dataset.v) { kind = e.target.dataset.v; shown = 20; draw(); } };
 $('vibe').onclick = (e) => { if (e.target.dataset.v) { vibe = e.target.dataset.v; shown = 20; draw(); } };
 $('moreTrips').onclick = () => { shown += 20; draw(); };
 
 // ---- ideas
-$('ideaList').innerHTML = routes.map((r, i) => `<li><button type="button" data-i="${i}"><b>${esc(city(r.a))} to ${esc(city(r.b))}</b>
-  <span>${esc(r.text)}</span><small>${r.km[0]} km apart, ${places[r.a][1]}°C and ${places[r.b][1]}°C</small></button></li>`).join('');
+function drawIdeas() {
+  $('ideaList').innerHTML = routes.map((r, i) => [r, i, newOn(r.a, r.b)]).sort((x, y) => !!y[2].length - !!x[2].length).map(([r, i, fresh]) => `<li><button type="button" data-i="${i}"><b>${esc(city(r.a))} to ${esc(city(r.b))}</b>
+  <span>${esc(r.text)}</span><small>${r.km[0]} km apart, ${places[r.a][1]}°C and ${places[r.b][1]}°C</small>${fresh.length ? `<em class="new">New: ${esc(fresh.map(country).join(' and '))}</em>` : ''}</button></li>`).join('');
+}
+drawBeen(); drawIdeas();
 $('ideaList').onclick = (e) => {
   const r = routes[e.target.closest('button')?.dataset.i]; if (!r) return;
   if (!s.from.length) { $('formError').textContent = 'First choose where you fly from.'; $('formError').hidden = false; $('from').focus(); return; }
