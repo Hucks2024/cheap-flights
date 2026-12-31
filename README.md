@@ -46,7 +46,13 @@ again to compare. Published tests found next to no difference on Ryanair.
 seconds) and writes `phone-page/`, a copy that works on any static web host without the server. Its prices are
 as old as the last build.
 
+## Host it
+
+`render.yaml` sets the app up on [Render](https://render.com) as a free web service, so live searches work from a
+phone. It asks you to choose a password. On the free plan the app sleeps when unused and takes about a minute to wake.
+The app refuses to start on a public address without `APP_PASSWORD`.
+
 ## Development
 
 `npm test` runs the tests against a fake fare server with invented prices. `scripts/build_airports.py` rebuilds
-`data/airports.json`. Settings: `PORT`, `HOST`, `TRAVELPAYOUTS_TOKEN`.
+`data/airports.json`. Settings: `PORT`, `HOST`, `APP_PASSWORD`, `TRAVELPAYOUTS_TOKEN`.

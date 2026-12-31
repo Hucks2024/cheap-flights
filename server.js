@@ -1,9 +1,15 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { loginPage, signedIn, signIn } from './lib/login.js';
 import { airports, ideas, InputError, plan, search, visited } from './lib/search.js';
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST || '127.0.0.1';
+const PASSWORD = process.env.APP_PASSWORD || '';
+if (!PASSWORD && !['127.0.0.1', 'localhost', '::1'].includes(HOST)) {
+  console.error('Set APP_PASSWORD before opening the app to other devices.');
+  process.exit(1);
+}
 const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
 
 const places = JSON.stringify({
@@ -18,6 +24,19 @@ export const server = createServer(async (req, res) => {
   };
   try {
     const path = new URL(req.url, 'http://x').pathname;
+    if (path === '/health') return send(200, 'ok', 'text/plain');
+    if (PASSWORD && req.method === 'POST' && path === '/login') {
+      let body = '';
+      for await (const chunk of req) { body += chunk; if (body.length > 1000) return send(413, 'Too long', 'text/plain'); }
+      const cookie = signIn(new URLSearchParams(body).get('password') || '', PASSWORD, req.headers['x-forwarded-proto']?.startsWith('https'));
+      if (cookie === 'wait') return send(429, loginPage('Too many wrong passwords. Try again in 10 minutes.'), 'text/html');
+      if (!cookie) return send(401, loginPage('That password is not right.'), 'text/html');
+      res.writeHead(303, { location: '/', 'set-cookie': cookie });
+      return res.end();
+    }
+    if (path !== '/style.css' && !signedIn(req, PASSWORD)) {
+      return path === '/' ? send(200, loginPage(), 'text/html') : send(401, '{"error":"Reload the page and enter the password."}');
+    }
     if (req.method === 'GET' && FILES[path]) {
       const [file, type] = FILES[path];
       return send(200, await readFile(new URL(`./public/${file}`, import.meta.url)), type);
