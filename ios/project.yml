@@ -6,7 +6,6 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    TARGETED_DEVICE_FAMILY: "1"
 targets:
   CheapFlights:
     type: application
@@ -17,6 +16,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hucks2024.cheapflights
+        TARGETED_DEVICE_FAMILY: "1"   # iPhone only; must be here, as XcodeGen sets both on each target
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: build/Info.plist

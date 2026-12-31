@@ -21,6 +21,9 @@ jobs:
           set -o pipefail
           xcodebuild archive -project CheapFlights.xcodeproj -scheme CheapFlights -destination 'generic/platform=iOS' \
             -archivePath out.xcarchive CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|ARCHIVE"
+          FAMILY=$(plutil -extract UIDeviceFamily json -o - out.xcarchive/Products/Applications/CheapFlights.app/Info.plist)
+          echo "Device family: $FAMILY"
+          [ "$FAMILY" = "[1]" ] || { echo "::error::The app should be iPhone only."; exit 1; }
       - name: Sign and upload
         if: env.READY == 'true'
         env:
