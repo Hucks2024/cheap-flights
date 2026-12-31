@@ -27,7 +27,7 @@ read Ryanair's prices.
 | Source | Covers | Needs |
 | --- | --- | --- |
 | Ryanair fare finder | Ryanair, current prices | Nothing |
-| Aviasales, through Travelpayouts | Many airlines, prices seen in the last 48 hours | Free token, under **More options** |
+| Aviasales, through Travelpayouts | Many airlines, prices seen in the last few days; patchy, especially outside London | Free token, under **More options** |
 | Google Flights and Skyscanner links | Everything else | A click, on each trip |
 
 No free service covers every airline live, so check a trip with the Google Flights or Skyscanner link before

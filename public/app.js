@@ -180,7 +180,11 @@ const google = (f) => `https://www.google.com/travel/flights?${new URLSearchPara
 const skyscanner = (f) => `https://www.skyscanner.net/transport/flights/${f.from}/${f.to}/${f.dep.slice(2, 10).replaceAll('-', '')}/`.toLowerCase();
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noreferrer">${esc(text)}</a>`;
 const book = (f) => (f.source === 'ryanair' ? ryanairUrl(f) : f.link || google(f));
-const clock = (f) => f.dep.slice(11) + (f.arr ? ` to ${f.arr.slice(11)}` : '');
+const clock = (f) => f.dep.slice(11) + (f.arr ? ` to ${f.arr.slice(11)}` : f.minutes ? `, ${Math.floor(f.minutes / 60)} h ${f.minutes % 60} min` : '');
+const AIRLINES = { U2: 'easyJet', EC: 'easyJet', DS: 'easyJet', W6: 'Wizz Air', W9: 'Wizz Air', W4: 'Wizz Air', BA: 'British Airways', VY: 'Vueling', LS: 'Jet2',
+  BY: 'TUI', PC: 'Pegasus', EI: 'Aer Lingus', KL: 'KLM', AF: 'Air France', LH: 'Lufthansa', EW: 'Eurowings', SK: 'SAS', DY: 'Norwegian', D8: 'Norwegian',
+  TP: 'TAP', IB: 'Iberia', LX: 'Swiss', LO: 'LOT', TK: 'Turkish Airlines', AT: 'Royal Air Maroc', '3O': 'Air Arabia', QS: 'Smartwings', AY: 'Finnair', BT: 'airBaltic', HV: 'Transavia', TO: 'Transavia' };
+const airline = (f) => AIRLINES[f.airline] || f.airline;
 const late = (f) => f.arr && (f.arr.slice(11) >= '22:30' || f.arr.slice(0, 10) > f.dep.slice(0, 10));
 const tags = (c) => places[c]?.[0] || '';
 
@@ -192,7 +196,7 @@ function card(t) {
   const fresh = newOn(t.a, t.b);
   const temp = places[t.a]?.[1];
   const sameBooking = !two && o.out.source === 'ryanair' && o.back.source === 'ryanair' && o.out.from === o.back.to;
-  const leg = (f, label) => `<div class="leg"><b>${label} ${esc(day(f.dep))}</b>${esc(city(f.from))} to ${esc(city(f.to))}<span>${esc(clock(f))}${late(f) ? ' (lands late)' : ''}, ${esc(f.airline)}, ${esc(money(f.price))}</span></div>`;
+  const leg = (f, label) => `<div class="leg"><b>${label} ${esc(day(f.dep))}</b>${esc(city(f.from))} to ${esc(city(f.to))}<span>${esc(clock(f))}${late(f) ? ' (lands late)' : ''}, ${esc(airline(f))}, ${esc(money(f.price))}</span></div>`;
   return `<li class="trip"><div class="price">${esc(money(t.total))}<small>${o.nights} night${o.nights > 1 ? 's' : ''}, both flights</small></div>
   <div><h3>${esc(two ? `${city(t.a)}, then home from ${city(t.b)}` : city(t.a))}</h3>
   ${fresh.length ? `<span class="new">New: ${esc(fresh.map(country).join(' and '))}</span>` : ''}
@@ -200,8 +204,9 @@ function card(t) {
   <div class="legs ${two ? '' : 'two'}">${leg(o.out, 'Out')}${two ? `<div class="leg road"><b>Bus or hitchhike</b>about ${Math.round(t.km[1] * 1.2 / 10) * 10} km by road<span>roughly ${ride(t.km[1] * 1.2)} on a bus</span></div>` : ''}${leg(o.back, 'Back')}</div>
   <div class="links">${sameBooking ? link(ryanairUrl(o.out, o.back), 'Book on Ryanair') : link(book(o.out), 'Book flight out') + link(book(o.back), 'Book flight back')}
   ${two ? link(`https://www.rome2rio.com/map/${encodeURIComponent(city(t.a))}/${encodeURIComponent(city(t.b))}`, 'Find a bus') : ''}</div>
-  <details><summary>Compare airlines${t.options.length > 1 ? ' and see other dates' : ''}</summary>
-  <div class="links">${link(google(o.out), 'Google Flights out')}${link(google(o.back), 'Google Flights back')}${link(skyscanner(o.out), 'Skyscanner out')}${link(skyscanner(o.back), 'Skyscanner back')}</div>
+  <div class="links"><span>All airlines, live:</span>${link(google(o.out), 'Google Flights out')}${link(google(o.back), 'Google Flights back')}</div>
+  <details><summary>${t.options.length > 1 ? 'Other dates and Skyscanner' : 'Check on Skyscanner'}</summary>
+  <div class="links">${link(skyscanner(o.out), 'Skyscanner out')}${link(skyscanner(o.back), 'Skyscanner back')}</div>
   ${t.options.length > 1 ? `<table>${t.options.slice(1).map((x) => `<tr><td><b>${esc(money(x.total))}</b></td><td>${esc(day(x.out.dep))} to ${esc(day(x.back.dep))}</td><td>${link(book(x.out), 'Out')} ${link(book(x.back), 'Back')}</td></tr>`).join('')}</table>` : ''}
   </details></div></li>`;
 }
@@ -225,7 +230,7 @@ function draw() {
   $('status').innerHTML = dead
     ? '<h2>No prices could be loaded</h2>'
     : `<h2>${pairs.length ? `Cheapest ${s.order !== 'price' && newOn(top.a, top.b).length ? 'new country' : 'trip'} is ${esc(money(top.total))}: ${esc(top.a === top.b ? city(top.a) : `${city(top.a)} and ${city(top.b)}`)}` : 'No trips found'}</h2><p class="hint">${pairs.length
-      ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult and can change before you book. ${a.enabled ? 'Aviasales prices can be up to two days old.' : 'Ryanair only; use “Compare airlines” on a trip to check the rest.'}`
+      ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult and can change before you book. ${a.enabled ? 'Ryanair is live. Other airlines are prices seen in the last few days, and many flights are missing.' : 'Ryanair only; use the Google Flights links to check the rest.'}`
       : 'Try a wider range, more nights, more home airports or different days.'}</p>`;
   if (bad.length) $('status').innerHTML += `<p class="warn">${esc(bad.join('. '))}. ${dead ? 'Check your internet connection, or turn off a VPN, and try again.' : 'Some cheaper trips may be missing.'}</p>`;
   $('tools').hidden = !pairs.length;

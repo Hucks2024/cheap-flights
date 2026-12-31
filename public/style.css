@@ -91,3 +91,4 @@ dl{max-width:75ch;margin:12px 0 0}dt{font-weight:600;margin-top:14px}dd{margin:0
 #lands button{min-height:44px;border:0;border-radius:6px;background:var(--panel);color:inherit;padding:6px 12px}
 #lands button[aria-pressed=true]{background:var(--go);color:#101820}
 .saved{background:var(--go);color:#101820;padding-block:10px;font-weight:600}.saved p{margin:0}
+.links span{padding-block:10px;color:var(--soft)}

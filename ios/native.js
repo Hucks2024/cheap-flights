@@ -3,7 +3,7 @@ globalThis.process = { env: { RYANAIR_BASE: `${location.origin}/ryanair`, TRAVEL
 const { InputError, useAirports } = await import('./trips.js');
 const { plan, search } = await import('./live.js');
 const [airports, ideas, visited] = await Promise.all(['airports', 'ideas', 'visited'].map(async (f) => (await fetch(`/${f}.json`)).json()));
-useAirports(airports);
+useAirports(airports, Object.keys(ideas.places));
 
 const real = window.fetch.bind(window);
 window.fetch = async (url, o = {}) => {

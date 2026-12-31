@@ -28,9 +28,11 @@ export function fake({ down = false } = {}) {
     }
     if (u.pathname.includes('/routes/')) return json(ROUTES.map((c) => ({ arrivalAirport: { code: c }, connectingAirport: null })));
     if (u.pathname.includes('prices_for_dates')) {
-      const o = q.get('origin'), d = q.get('departure_at');
-      const f = (from, to, price, airline) => ({ origin_airport: from, destination_airport: to, price, airline, flight_number: '9', departure_at: `${d}T12:00:00+01:00`, link: '/x' });
-      return json({ success: true, currency: cur.toLowerCase(), data: o ? [f(o, 'SVQ', 5, 'U2'), f(o, 'KRK', 1, 'FR')] : [f('SVQ', q.get('destination'), 6, 'U2')] });
+      const o = q.get('origin'), d = q.get('destination'), month = q.get('departure_at');
+      const price = { 'LON>SVQ': [5, 'U2'], 'SVQ>LON': [6, 'U2'], 'LON>KRK': [1, 'FR'] }[`${o}>${d}`];
+      const at = (c) => (c === 'LON' ? 'STN' : c);
+      return json({ success: true, currency: cur.toLowerCase(), data: price ? Array.from({ length: 28 }, (_, i) => ({ origin_airport: at(o), destination_airport: at(d),
+        price: price[0], airline: price[1], flight_number: '9', duration_to: 100, departure_at: `${month}-${String(i + 1).padStart(2, '0')}T12:00:00+01:00`, link: '/x' })) : [] });
     }
     json({}, 404);
   });
