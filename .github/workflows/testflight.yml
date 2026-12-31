@@ -31,7 +31,9 @@ jobs:
         run: |
           umask 077
           trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
-          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.p8"
+          python3 ../scripts/check_apple_key.py "$RUNNER_TEMP/key.p8"
+          unset KEY
+          KEY_ID=$(printf %s "$KEY_ID" | tr -d '[:space:]'); ISSUER=$(printf %s "$ISSUER" | tr -d '[:space:]'); TEAM=$(printf %s "$TEAM" | tr -d '[:space:]')
           plutil -create xml1 options.plist
           plutil -insert method -string app-store-connect options.plist
           plutil -insert destination -string upload options.plist

@@ -1,7 +1,7 @@
 name: iPhone app
 on:
   push:
-    paths: ['ios/**', 'lib/**', 'public/**', 'data/**', 'scripts/build_ios_web.mjs', '.github/workflows/iphone.yml']
+    paths: ['ios/**', '!ios/release.txt', 'lib/**', 'public/**', 'data/**', 'scripts/build_ios_web.mjs', '.github/workflows/iphone.yml']
 permissions: { contents: read }
 jobs:
   test:
