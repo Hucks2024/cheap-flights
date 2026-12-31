@@ -1,0 +1,9 @@
+{
+  "name": "cheap-flights",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds the cheapest weekend trips, including flying into one city and home from another",
+  "type": "module",
+  "engines": { "node": ">=20.3" },
+  "scripts": { "start": "node server.js", "test": "node --test test/search.test.js test/down.test.js" }
+}

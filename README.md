@@ -1,1 +1,44 @@
-# cheap-flights
+# Cheap flights
+
+A small web page that finds the cheapest weekend trips, including flying into one city, getting a bus or
+hitchhiking to another, and flying home from there.
+
+## Start it
+
+1. Install [Node.js](https://nodejs.org) (version 20.3 or newer).
+2. Download this repository (green **Code** button, then **Download ZIP**) and unzip it.
+3. Double-click `start.bat` on Windows or `start.command` on a Mac. Or run `npm start` in the folder.
+4. Open <http://localhost:3000>.
+
+There is nothing else to install. It runs on your own computer, because a web page alone is not allowed to
+read Ryanair's prices.
+
+## Use it
+
+- Choose where you fly from. Leave **Go to** empty to get suggestions, cheapest first.
+- **Any weekend between** scans every weekend in a period. **My exact dates** checks one trip.
+- The **range** slider sets how far apart the two cities can be, from 25 to 400 km. Moving it updates the results.
+- The two-city ideas further down are one-click searches.
+
+## Where prices come from
+
+| Source | Covers | Needs |
+| --- | --- | --- |
+| Ryanair fare finder | Ryanair, current prices | Nothing |
+| Aviasales, through Travelpayouts | Many airlines, prices seen in the last 48 hours | Free token, under **More options** |
+| Google Flights and Skyscanner links | Everything else | A click, on each trip |
+
+No free service covers every airline live, so check a trip with the Google Flights or Skyscanner link before
+booking. Ryanair's fare finder is undocumented and could change or block automated use; keep this for personal use.
+
+Prices are for one adult with a small under-seat bag. Only direct flights are used. Each Ryanair price is the
+cheapest flight that day, so another time may cost more. Bus times are estimates. Fares are reused for 30
+minutes; tick **Ignore saved prices** to refetch them.
+
+**VPN:** the app uses your computer's connection, so switch your VPN on, tick **Ignore saved prices** and search
+again to compare. Published tests found next to no difference on Ryanair.
+
+## Development
+
+`npm test` runs the tests against a fake fare server with invented prices. `scripts/build_airports.py` rebuilds
+`data/airports.json`. Settings: `PORT`, `HOST`, `TRAVELPAYOUTS_TOKEN`.

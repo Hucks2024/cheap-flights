@@ -1,0 +1,43 @@
+{
+  "places": {
+    "AGP": ["warm coast", 18], "SVQ": ["warm city", 19], "ALC": ["warm coast", 18], "VLC": ["warm coast city", 18],
+    "RMU": ["warm coast", 18], "LEI": ["warm coast", 17], "XRY": ["warm city", 18], "GRX": ["mountains city", 15],
+    "FAO": ["warm coast", 17], "LIS": ["warm city coast", 17], "OPO": ["city coast", 15], "SCQ": ["city", 13],
+    "VGO": ["coast", 14], "MAD": ["city", 13], "BCN": ["city coast", 15], "GRO": ["city", 15], "REU": ["coast", 15],
+    "PMI": ["warm coast", 16], "TFS": ["warm coast mountains", 22], "LPA": ["warm coast", 21], "ACE": ["warm coast", 21],
+    "FUE": ["warm coast", 21], "FNC": ["warm coast mountains", 19], "RAK": ["warm city mountains", 21],
+    "AGA": ["warm coast", 21], "FEZ": ["warm city", 18], "TNG": ["warm coast city", 17], "ESU": ["warm coast", 18],
+    "MLA": ["warm coast city", 16], "PFO": ["warm coast", 18], "LCA": ["warm coast", 18], "ATH": ["city", 15],
+    "CTA": ["warm coast mountains", 16], "PMO": ["warm coast city", 16], "TPS": ["warm coast", 16], "CAG": ["warm coast", 15],
+    "AHO": ["coast", 14], "BRI": ["coast city", 14], "BDS": ["coast", 14], "NAP": ["city coast", 14],
+    "CIA": ["city", 14], "FCO": ["city", 14], "PSA": ["city coast", 13], "BLQ": ["city", 11], "BGY": ["city mountains", 11],
+    "MXP": ["city mountains", 11], "TRN": ["mountains city", 10], "VCE": ["city", 10], "TSF": ["city", 10],
+    "VRN": ["city mountains", 11], "TRS": ["city coast", 10], "MRS": ["city coast", 14], "NCE": ["coast warm", 14],
+    "TLS": ["city", 12], "BOD": ["city", 12], "BIQ": ["coast", 13], "BIO": ["city coast", 13], "SDR": ["coast mountains", 13],
+    "BVA": ["city", 9], "CRL": ["city", 8], "BRU": ["city", 8], "CGN": ["city", 8], "NRN": ["city", 8], "BER": ["city", 6],
+    "FMM": ["mountains", 5], "SZG": ["mountains city", 6], "VIE": ["city", 7], "BTS": ["city", 7], "BUD": ["city", 8],
+    "PRG": ["city", 5], "KRK": ["city mountains", 5], "KTW": ["city", 5], "WRO": ["city", 6], "POZ": ["city", 5],
+    "GDN": ["city coast", 4], "WMI": ["city", 4], "WAW": ["city", 4], "OTP": ["city", 8], "CLJ": ["city mountains", 6],
+    "SBZ": ["city mountains", 7], "SOF": ["city mountains", 8], "TIA": ["city mountains", 13], "ZAG": ["city", 9],
+    "CPH": ["city", 4], "ARN": ["city", 1], "NYO": ["city", 2], "OSL": ["city mountains", 1], "TRF": ["coast", 2],
+    "RIX": ["city", 1], "VNO": ["city", 1], "KUN": ["city", 1], "TLL": ["city", 0], "DUB": ["city coast", 9],
+    "ORK": ["coast", 9], "SNN": ["coast", 10], "KIR": ["coast mountains", 9], "NOC": ["coast", 8], "EDI": ["city", 8],
+    "GVA": ["mountains", 7], "GNB": ["mountains", 9]
+  },
+  "routes": [
+    ["SVQ", "AGP", "Tapas to beach", "Seville's old town, then the coast. Stop at Ronda and its gorge on the way."],
+    ["OPO", "SCQ", "Up the Atlantic", "Port cellars in Porto, over the border by bus, finish where the Camino ends."],
+    ["OPO", "LIS", "Classic Portugal", "Buses run all day. Coimbra or Nazaré's giant winter waves make a good stop. Longer than 200 km."],
+    ["BLQ", "PSA", "Eat across Tuscany", "Food in Bologna, a night in Florence, fly home beside the Leaning Tower."],
+    ["CTA", "PMO", "Across Sicily", "Etna and Catania's fish market, then street food in Palermo."],
+    ["ALC", "VLC", "Spanish sun", "Easy coast hop. Valencia's Las Fallas fire festival peaks in mid-March."],
+    ["BRI", "BDS", "Heel of Italy", "Polignano, Alberobello's trulli and Ostuni are strung between the two."],
+    ["KRK", "WRO", "Cheap Polish cities", "Two beautiful old towns with low prices for beds, beer and pierogi. Longer than 200 km."],
+    ["VIE", "BUD", "Danube capitals", "Pass Bratislava on the way, end in Budapest's thermal baths. Just over 200 km."],
+    ["BGY", "VRN", "Lakes and Alps", "Bergamo's walled hill town, Lake Garda, then Verona."],
+    ["FAO", "SVQ", "Algarve to Andalusia", "Sea cliffs, then a short bus over the border to Seville."],
+    ["BIO", "SDR", "Green Spain", "Pintxos and the Guggenheim, then surf beaches along the north coast."],
+    ["SNN", "KIR", "Wild Ireland", "Cliffs of Moher down to the Dingle peninsula. Good hitchhiking country."],
+    ["TSF", "TRS", "Venice to the edge", "Quiet winter Venice, then Trieste's grand cafés by the Slovenian border."]
+  ]
+}

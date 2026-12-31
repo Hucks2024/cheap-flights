@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheap weekend flights</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Where can I go for cheap?</h1>
+  <form id="form" novalidate>
+    <div class="field wide">
+      <label for="from">Fly from</label>
+      <div class="pick" id="fromBox"><span class="chips" id="fromChips"></span>
+        <input id="from" autocomplete="off" placeholder="City or airport" role="combobox" aria-expanded="false" aria-controls="fromList">
+        <ul id="fromList" class="menu" role="listbox" hidden></ul></div>
+      <div class="quick" id="quick"></div>
+    </div>
+    <div class="field wide">
+      <label for="to">Go to</label>
+      <div class="pick" id="toBox"><span class="chips" id="toChips"></span>
+        <input id="to" autocomplete="off" placeholder="Anywhere" role="combobox" aria-expanded="false" aria-controls="toList">
+        <ul id="toList" class="menu" role="listbox" hidden></ul></div>
+      <p class="hint">Leave empty to see the cheapest places.</p>
+    </div>
+
+    <div class="seg" role="radiogroup" aria-label="How to search">
+      <label><input type="radio" name="mode" value="weekends" checked><span>Any weekend between</span></label>
+      <label><input type="radio" name="mode" value="exact"><span>My exact dates</span></label>
+    </div>
+
+    <div class="row">
+      <div class="field"><label for="start" id="startLabel">Earliest</label><input type="date" id="start" required></div>
+      <div class="field"><label for="end" id="endLabel">Latest</label><input type="date" id="end" required></div>
+      <div class="field weekends"><span class="lab" id="daysLab">Leave on</span><div class="days" id="days" role="group" aria-labelledby="daysLab"></div></div>
+      <div class="field weekends"><label for="minNights">Nights</label>
+        <div class="nights"><select id="minNights"></select><span>to</span><select id="maxNights" aria-label="Most nights"></select></div></div>
+      <label class="check exact" hidden><input type="checkbox" id="flex"> Also try a day either side</label>
+    </div>
+
+    <details id="more"><summary>More options</summary>
+      <div class="row">
+        <div class="field"><label for="after">Leave home after</label><input type="time" id="after" value="00:00"></div>
+        <div class="field"><label for="currency">Currency</label><select id="currency"><option value="GBP">£ GBP</option><option value="EUR">€ EUR</option></select></div>
+        <label class="check"><input type="checkbox" id="sameHome"> Return to the same home airport</label>
+        <label class="check"><input type="checkbox" id="fresh"> Ignore saved prices (use after switching a VPN on)</label>
+      </div>
+      <div class="field token"><label for="token">Aviasales key, to add other airlines</label>
+        <input id="token" type="password" autocomplete="off" placeholder="Paste free Travelpayouts API token">
+        <p class="hint">Without it, prices are Ryanair only. <a href="https://www.travelpayouts.com/" target="_blank" rel="noreferrer">Get a free token</a>. It stays in this browser and is only sent to Aviasales.</p></div>
+    </details>
+    <button id="go" type="submit">Find cheap trips</button>
+    <p id="formError" class="error" role="alert" hidden></p>
+  </form>
+</header>
+
+<section class="band range">
+  <label class="check"><input type="checkbox" id="openJaw" checked> Fly home from a different city</label>
+  <div class="slide"><label for="maxKm">Up to <output id="kmOut" for="maxKm">200 km</output> apart</label>
+    <input type="range" id="maxKm" min="25" max="400" step="25" value="200">
+    <p class="hint" id="kmHint"></p></div>
+</section>
+
+<main class="band">
+  <section id="results" hidden aria-live="polite">
+    <div id="status"></div>
+    <div id="tools" hidden>
+      <div class="filters" id="kind" role="group" aria-label="Trip type"></div>
+      <div class="filters" id="vibe" role="group" aria-label="Type of place"></div>
+    </div>
+    <ol id="trips"></ol>
+    <button id="moreTrips" class="plain" hidden>Show more trips</button>
+  </section>
+  <section id="ideas">
+    <h2>Two-city trips worth a weekend</h2>
+    <p class="hint">Pick one to check its price for your dates, in either direction. Temperatures are rough daytime highs for February and March.</p>
+    <ul id="ideaList"></ul>
+  </section>
+  <section id="tips">
+    <h2>Getting the price down further</h2>
+    <dl>
+      <dt>Try Tuesday to Thursday, or Saturday to Monday</dt><dd>Friday evening out and Sunday evening back is usually the dearest pair.</dd>
+      <dt>Add every home airport you can reach</dt><dd>More departure airports makes the biggest difference. Count the train or parking too.</dd>
+      <dt>Take only a small under-seat bag</dt><dd>Prices here include that and nothing else. A cabin bag can cost more than the flight.</dd>
+      <dt>Pay in the fare’s own currency</dt><dd>Decline the airline’s conversion at checkout and let a fee-free card do it.</dd>
+      <dt>A VPN rarely helps on short flights</dt><dd>Published tests found differences of pennies on Ryanair. To try it, switch yours on, tick “Ignore saved prices” and search again.</dd>
+    </dl>
+  </section>
+</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
