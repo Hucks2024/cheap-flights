@@ -40,6 +40,12 @@ minutes; tick **Ignore saved prices** to refetch them.
 **VPN:** the app uses your computer's connection, so switch your VPN on, tick **Ignore saved prices** and search
 again to compare. Published tests found next to no difference on Ryanair.
 
+## Phone page
+
+`node scripts/build_phone.mjs 2027-02-01 2027-03-31` saves every fare for a period (about 1,300 price checks, 35
+seconds) and writes `phone-page/`, a copy that works on any static web host without the server. Its prices are
+as old as the last build.
+
 ## Development
 
 `npm test` runs the tests against a fake fare server with invented prices. `scripts/build_airports.py` rebuilds

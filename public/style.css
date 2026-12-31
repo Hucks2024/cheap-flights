@@ -1,5 +1,6 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1420);--ink:light-dark(#101820,#eef3f8);--soft:light-dark(#53606d,#a5b3c1);
 --line:light-dark(#d5dbe1,#2b3a4b);--panel:light-dark(#f1f3f5,#152233);--sign:light-dark(#0a4fb5,#0a3f90);--go:#ffd21f;--link:light-dark(#0a4fb5,#8bbcff);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
@@ -89,3 +90,4 @@ dl{max-width:75ch;margin:12px 0 0}dt{font-weight:600;margin-top:14px}dd{margin:0
 #lands div{display:flex;flex-wrap:wrap;gap:6px}
 #lands button{min-height:44px;border:0;border-radius:6px;background:var(--panel);color:inherit;padding:6px 12px}
 #lands button[aria-pressed=true]{background:var(--go);color:#101820}
+.saved{background:var(--go);color:#101820;padding-block:10px;font-weight:600}.saved p{margin:0}
