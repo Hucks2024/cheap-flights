@@ -16,17 +16,21 @@ const now = new Date();
 const year = now.getMonth() > 2 ? now.getFullYear() + 1 : now.getFullYear();
 const first = new Date(year, 1, 1);
 const base = {
-  from: ['STN', 'LTN', 'LGW', 'LHR', 'LCY', 'SEN', 'BHX'], home: ['BHX'], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [2, 3, 4, 5], office: true, backDays: [0], backAfter: '12:00', workAfter: '19:00',
-  minNights: 2, maxNights: 5, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '', serp: '', been: visited, order: 'new',
+  from: ['STN', 'LTN', 'LGW', 'LHR', 'LCY', 'SEN', 'BHX'], home: ['BHX'], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [3, 4, 5], office: true, backDays: [0], backAfter: '12:00', workAfter: '19:00',
+  minNights: 2, maxNights: 5, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '', serp: '', rules: 2, been: visited, order: 'new',
 };
 let s = { ...base };
 try {
   const old = JSON.parse(localStorage.getItem('trip-search-2') || localStorage.getItem('trip-search') || '{}');   // earlier version: keep only the countries and key
-  s = { ...base, been: old.been || visited, token: old.token || '', ...JSON.parse(localStorage.getItem('trip-search-3') || '{}') };
+  const kept = JSON.parse(localStorage.getItem('trip-search-3') || '{}');
+  if (kept.days && !kept.rules) kept.days = kept.days.filter((d) => d !== 2);   // Tuesdays were on by default before; drop them once
+  if (kept.days && !kept.days.length) delete kept.days;
+  s = { ...base, been: old.been || visited, token: old.token || '', ...kept, rules: 2 };
 } catch { /* start fresh */ }
 if (s.start < iso(now) || s.end <= s.start) { s.start = base.start; s.end = base.end; }
 s.from = s.from.filter((c) => airports[c]); s.to = s.to.filter((c) => airports[c]); s.home = s.home.filter((c) => airports[c]);
 const save = () => { try { localStorage.setItem('trip-search-3', JSON.stringify(s)); } catch { /* private window */ } };
+save();
 
 // ---- airport pickers
 function picker(id, key) {
