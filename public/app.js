@@ -17,7 +17,7 @@ const year = now.getMonth() > 2 ? now.getFullYear() + 1 : now.getFullYear();
 const first = new Date(year, 1, 1);
 const base = {
   from: ['STN', 'LTN', 'LGW', 'LHR', 'LCY', 'SEN', 'BHX'], home: ['BHX'], to: [], mode: 'weekends', start: iso(first > now ? first : now), end: iso(new Date(year, 2, 31)), days: [2, 3, 4, 5], office: true, backDays: [0], backAfter: '12:00', workAfter: '19:00',
-  minNights: 2, maxNights: 5, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '', been: visited, order: 'new',
+  minNights: 2, maxNights: 5, maxKm: 200, openJaw: true, after: '00:00', currency: 'GBP', sameHome: false, flex: false, token: '', serp: '', been: visited, order: 'new',
 };
 let s = { ...base };
 try {
@@ -92,7 +92,7 @@ $('addBeen').onchange = (e) => { if (e.target.value) { s.been = [...s.been, e.ta
 $('days').innerHTML = $('backDays').innerHTML = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']]
   .map(([n, t]) => `<button type="button" data-d="${n}">${t}</button>`).join('');
 $('minNights').innerHTML = $('maxNights').innerHTML = Array.from({ length: 10 }, (_, i) => `<option>${i + 1}</option>`).join('');
-for (const id of ['start', 'end', 'after', 'backAfter', 'workAfter', 'currency', 'minNights', 'maxNights', 'token', 'maxKm']) {
+for (const id of ['start', 'end', 'after', 'backAfter', 'workAfter', 'currency', 'minNights', 'maxNights', 'token', 'serp', 'maxKm']) {
   $(id).value = s[id];
   $(id).addEventListener('input', () => {
     s[id] = ['minNights', 'maxNights', 'maxKm'].includes(id) ? Number($(id).value) : $(id).value;
@@ -153,7 +153,7 @@ async function search(query) {
       }
     }
     if (!got) throw new Error('The connection closed before the search finished. Try again.');
-    result = got; shown = 20; draw();
+    result = got; shown = 20; live.clear(); draw();
   } catch (e) {
     if (mine.signal.aborted) return;
     result = null;
@@ -204,12 +204,50 @@ function card(t) {
   <div class="legs ${two ? '' : 'two'}">${leg(o.out, 'Out')}${two ? `<div class="leg road"><b>Bus or hitchhike</b>about ${Math.round(t.km[1] * 1.2 / 10) * 10} km by road<span>roughly ${ride(t.km[1] * 1.2)} on a bus</span></div>` : ''}${leg(o.back, 'Back')}</div>
   <div class="links">${sameBooking ? link(ryanairUrl(o.out, o.back), 'Book on Ryanair') : link(book(o.out), 'Book flight out') + link(book(o.back), 'Book flight back')}
   ${two ? link(`https://www.rome2rio.com/map/${encodeURIComponent(city(t.a))}/${encodeURIComponent(city(t.b))}`, 'Find a bus') : ''}</div>
-  <div class="links"><span>All airlines, live:</span>${link(google(o.out), 'Google Flights out')}${link(google(o.back), 'Google Flights back')}</div>
+  <div class="live" data-a="${t.a}" data-b="${t.b}">${liveBox(t)}</div>
+  <div class="links"><span>See for yourself:</span>${link(google(o.out), 'Google Flights out')}${link(google(o.back), 'Google Flights back')}</div>
   <details><summary>${t.options.length > 1 ? 'Other dates and Skyscanner' : 'Check on Skyscanner'}</summary>
   <div class="links">${link(skyscanner(o.out), 'Skyscanner out')}${link(skyscanner(o.back), 'Skyscanner back')}</div>
   ${t.options.length > 1 ? `<table>${t.options.slice(1).map((x) => `<tr><td><b>${esc(money(x.total))}</b></td><td>${esc(day(x.out.dep))} to ${esc(day(x.back.dep))}</td><td>${link(book(x.out), 'Out')} ${link(book(x.back), 'Back')}</td></tr>`).join('')}</table>` : ''}
   </details></div></li>`;
 }
+// ---- live prices on all airlines, for one trip at a time
+const live = new Map();
+const liveKey = (t) => [t.a, t.b, t.options[0].out.dep, t.options[0].back.dep].join();
+function liveBox(t) {
+  const v = live.get(liveKey(t));
+  const button = (text) => `<button type="button" class="check-live">${text}</button>`;
+  if (!v) return button('Check live prices');
+  if (v.busy) return '<p class="hint" role="status">Checking every airline…</p>';
+  if (v.error) return `<p class="warn" role="alert">${esc(v.error)}</p>${button('Try again')}`;
+  const row = (f, label) => (f ? `<li><b>${label}</b> ${esc(city(f.from))} to ${esc(city(f.to))}, ${esc(clock(f))}, ${esc(f.airline)}, ${esc(money(f.price))} ${link(google(f), 'Book')}</li>`
+    : `<li><b>${label}</b> No direct flights found at the times you can travel</li>`);
+  const gap = v.total === null ? 0 : v.total - t.total;
+  const say = v.total === null ? 'No full trip found live' : `${money(v.total)} live, ${Math.abs(gap) < 2 ? 'about the same as above' : `${money(Math.abs(gap))} ${gap < 0 ? 'cheaper' : 'more'} than above`}`;
+  return `<p role="status"><b>${esc(say)}</b></p><ul>${row(v.out, 'Out')}${row(v.back, 'Back')}</ul>
+  <p class="hint">Google Flights at ${esc(v.at)}, to the nearest pound or euro.${v.left === null ? '' : ` ${v.left} searches left this month.`}</p>`;
+}
+$('trips').onclick = async (e) => {
+  if (!e.target.closest('.check-live')) return;
+  const box = e.target.closest('.live'), t = result.trips.find((x) => x.a === box.dataset.a && x.b === box.dataset.b), key = liveKey(t);
+  const put = (v) => {
+    live.set(key, v);
+    const now = [...document.querySelectorAll('.live')].find((b) => b.dataset.a === t.a && b.dataset.b === t.b);
+    if (now && result.trips.includes(t)) now.innerHTML = liveBox(t);
+  };
+  if (!s.serp.trim()) {
+    $('more').open = true; $('serp').focus(); $('serp').scrollIntoView({ block: 'center' });
+    return;
+  }
+  put({ busy: true });
+  try {
+    const o = t.options[0];
+    const res = await fetch('/api/check', { method: 'POST', body: JSON.stringify({ query: { ...lastQuery, serp: s.serp }, a: t.a, b: t.b, out: o.out.dep.slice(0, 10), back: o.back.dep.slice(0, 10) }) });
+    const v = await res.json();
+    if (!res.ok) throw new Error(v.error);
+    put({ ...v, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) });
+  } catch (err) { put({ error: err instanceof TypeError ? 'Could not connect. Try again.' : err.message }); }
+};
 const fits = (t) => vibe === 'any' || tags(t.a).includes(vibe) || tags(t.b).includes(vibe);
 function draw() {
   const { trips, stats, found } = result;
@@ -230,7 +268,7 @@ function draw() {
   $('status').innerHTML = dead
     ? '<h2>No prices could be loaded</h2>'
     : `<h2>${pairs.length ? `Cheapest ${s.order !== 'price' && newOn(top.a, top.b).length ? 'new country' : 'trip'} is ${esc(money(top.total))}: ${esc(top.a === top.b ? city(top.a) : `${city(top.a)} and ${city(top.b)}`)}` : 'No trips found'}</h2><p class="hint">${pairs.length
-      ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult and can change before you book. ${a.enabled ? 'Ryanair is live. Other airlines are prices seen in the last few days, and many flights are missing.' : 'Ryanair only; use the Google Flights links to check the rest.'}`
+      ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult and can change before you book. ${a.enabled ? 'Ryanair is live. Other airlines are prices seen in the last few days, and many flights are missing. “Check live prices” looks at every airline now.' : 'Ryanair only; use “Check live prices” on a trip to check every airline.'}`
       : 'Try a wider range, more nights, more home airports or different days.'}</p>`;
   if (bad.length) $('status').innerHTML += `<p class="warn">${esc(bad.join('. '))}. ${dead ? 'Check your internet connection, or turn off a VPN, and try again.' : 'Some cheaper trips may be missing.'}</p>`;
   $('tools').hidden = !pairs.length;

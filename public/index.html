@@ -60,7 +60,10 @@
         <label class="check"><input type="checkbox" id="sameHome"> Return to the same home airport</label>
         <label class="check"><input type="checkbox" id="fresh"> Ignore saved prices (use after switching a VPN on)</label>
       </div>
-      <div class="field token"><label for="token">Aviasales key, to add other airlines</label>
+      <div class="field token"><label for="serp">SerpApi key, for live prices on all airlines</label>
+        <input id="serp" type="password" autocomplete="off" placeholder="Paste your SerpApi key">
+        <p class="hint">Turns on “Check live prices” on each trip. <a href="https://serpapi.com/users/sign_up" target="_blank" rel="noreferrer">Get a free key</a>: 250 searches a month, and each trip uses two.</p></div>
+      <div class="field token"><label for="token">Aviasales key, to find trips on other airlines</label>
         <input id="token" type="password" autocomplete="off" placeholder="Paste free Travelpayouts API token">
         <p class="hint">Without it, prices are Ryanair only. <a href="https://www.travelpayouts.com/" target="_blank" rel="noreferrer">Get a free token</a>. It stays in this browser and is only sent to Aviasales.</p></div>
     </details>

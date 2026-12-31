@@ -29,6 +29,7 @@ window.fetch = async (url, o) => {
   }
   return real(url, o);
 };
+document.body.classList.add('saved');
 await import('./app.js');
 for (const b of document.querySelectorAll('#quick button')) b.hidden = b.textContent !== 'All London';
 for (const id of ['start', 'end']) Object.assign(document.getElementById(id), { min: info.start, max: info.end });

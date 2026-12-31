@@ -92,3 +92,9 @@ dl{max-width:75ch;margin:12px 0 0}dt{font-weight:600;margin-top:14px}dd{margin:0
 #lands button[aria-pressed=true]{background:var(--go);color:#101820}
 .saved{background:var(--go);color:#101820;padding-block:10px;font-weight:600}.saved p{margin:0}
 .links span{padding-block:10px;color:var(--soft)}
+.live{margin-block:8px;font-size:15px}
+.check-live{min-height:46px;padding:8px 18px;border:0;border-radius:6px;background:var(--go);color:#101820;font-weight:600;font-size:16px}
+.live ul{list-style:none;margin:4px 0;padding:0}
+.live li{padding-block:4px}
+.live p{margin:4px 0}
+.saved .live{display:none}

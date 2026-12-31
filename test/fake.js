@@ -34,6 +34,15 @@ export function fake({ down = false } = {}) {
       return json({ success: true, currency: cur.toLowerCase(), data: price ? Array.from({ length: 28 }, (_, i) => ({ origin_airport: at(o), destination_airport: at(d),
         price: price[0], airline: price[1], flight_number: '9', duration_to: 100, departure_at: `${month}-${String(i + 1).padStart(2, '0')}T12:00:00+01:00`, link: '/x' })) : [] });
     }
+    if (u.pathname === '/account.json') return json({ total_searches_left: 248 });
+    if (u.pathname === '/search.json') {
+      if (q.get('api_key').startsWith('bad')) return json({ error: 'Invalid API key.' }, 401);
+      if (q.get('api_key').startsWith('used')) return json({ error: 'Your account has run out of searches.' }, 429);
+      if (q.get('arrival_id') === 'TIA') return json({ error: "Google Flights hasn't returned any results for this query." });
+      const f = (time, price, airline, more = []) => ({ price, flights: [{ departure_airport: { id: q.get('departure_id').split(',')[0], time: `${q.get('outbound_date')} ${time}` },
+        arrival_airport: { id: q.get('arrival_id').split(',')[0], time: `${q.get('outbound_date')} 23:50` }, airline, flight_number: 'X 1' }, ...more] });
+      return json({ best_flights: [f('20:10', 40, 'Wizz Air')], other_flights: [f('6:30', 5, 'Early Air'), f('21:00', 30, 'easyJet'), f('21:00', 9, 'Changes Air', [{}]), { flights: [], price: 1 }] });
+    }
     json({}, 404);
   });
   return new Promise((r) => server.listen(0, '127.0.0.1', () => r({ server, seen, url: `http://127.0.0.1:${server.address().port}` })));

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { loginPage, signedIn, signIn } from './lib/login.js';
-import { airports, ideas, InputError, plan, search, visited } from './lib/search.js';
+import { airports, check, ideas, InputError, plan, search, visited } from './lib/search.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -42,11 +42,16 @@ export const server = createServer(async (req, res) => {
       return send(200, await readFile(new URL(`./public/${file}`, import.meta.url)), type);
     }
     if (req.method === 'GET' && path === '/api/places') return send(200, places);
-    if (req.method === 'POST' && path === '/api/search') {
+    if (req.method === 'POST' && (path === '/api/search' || path === '/api/check')) {
       let body = '';
       for await (const chunk of req) { body += chunk; if (body.length > 1e4) return send(413, '{"error":"Request too large."}'); }
       let query;
       try { query = JSON.parse(body); } catch { throw new InputError('That request could not be read.'); }
+      if (path === '/api/check') {
+        const stop = new AbortController();
+        res.on('close', () => stop.abort());
+        return send(200, JSON.stringify(await check(query || {}, stop.signal)));
+      }
       const p = plan(query || {});
       // One JSON object per line: progress updates, then the result.
       const stop = new AbortController();

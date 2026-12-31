@@ -1,10 +1,11 @@
 import WebKit
 
-/// Answers the page's requests: its own files from the app, and fares from the two fare sites.
+/// Answers the page's requests: its own files from the app, and fares from the fare sites.
 final class PageServer: NSObject, WKURLSchemeHandler {
     private static let sites = [
         "ryanair": "https://www.ryanair.com/api",
         "travelpayouts": "https://api.travelpayouts.com",
+        "serpapi": "https://serpapi.com",
     ]
     private static let types = ["html": "text/html", "js": "text/javascript", "css": "text/css", "json": "application/json"]
     // WebKit calls start and stop on the main thread, and must hear nothing after stop.
@@ -33,7 +34,7 @@ final class PageServer: NSObject, WKURLSchemeHandler {
         if let first = path.first, let site = sites[first] {
             var target = URLComponents(string: site + "/" + path.dropFirst().joined(separator: "/"))!
             target.percentEncodedQuery = parts.percentEncodedQuery
-            var out = URLRequest(url: target.url!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+            var out = URLRequest(url: target.url!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: first == "serpapi" ? 50 : 15)
             out.setValue("application/json", forHTTPHeaderField: "Accept")
             if let token = request.value(forHTTPHeaderField: "x-access-token") { out.setValue(token, forHTTPHeaderField: "x-access-token") }
             guard let (data, response) = try? await URLSession.shared.data(for: out) else { return (503, "application/json", Data("{}".utf8)) }
