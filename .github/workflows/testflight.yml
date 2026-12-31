@@ -1,0 +1,44 @@
+name: TestFlight
+# Uploads a build whenever ios/release.txt changes. Needs four repository secrets; see README.
+on:
+  push:
+    paths: ['ios/release.txt']
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: testflight
+jobs:
+  upload:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: ios } }
+    env:
+      READY: ${{ secrets.APPLE_TEAM_ID != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ../scripts/build_ios_web.mjs && brew install xcodegen && xcodegen
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild archive -project CheapFlights.xcodeproj -scheme CheapFlights -destination 'generic/platform=iOS' \
+            -archivePath out.xcarchive CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|ARCHIVE"
+      - name: Sign and upload
+        if: env.READY == 'true'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.p8"
+          plutil -create xml1 options.plist
+          plutil -insert method -string app-store-connect options.plist
+          plutil -insert destination -string upload options.plist
+          plutil -insert signingStyle -string automatic options.plist
+          plutil -insert teamID -string "$TEAM" options.plist
+          plutil -insert testFlightInternalTestingOnly -bool YES options.plist
+          xcodebuild -exportArchive -archivePath out.xcarchive -exportOptionsPlist options.plist -exportPath out \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - if: env.READY != 'true'
+        run: echo "::notice::Built, but not uploaded because the Apple secrets are not set."

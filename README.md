@@ -52,6 +52,14 @@ as old as the last build.
 phone. It asks you to choose a password. On the free plan the app sleeps when unused and takes about a minute to wake.
 The app refuses to start on a public address without `APP_PASSWORD`.
 
+## iPhone app
+
+`ios/` is an iPhone app that carries the page inside it and contacts Ryanair directly, so searches are live with no
+server. GitHub Actions builds it and runs a real search in the simulator. To send a build to TestFlight, add the
+repository secrets `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY` (the text of the `.p8` file; the key
+needs the Admin role), create an app in App Store Connect with bundle ID `com.hucks2024.cheapflights`, then change
+the number in `ios/release.txt`.
+
 ## Development
 
 `npm test` runs the tests against a fake fare server with invented prices. `scripts/build_airports.py` rebuilds

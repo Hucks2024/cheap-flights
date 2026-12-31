@@ -1,3 +1,6 @@
 node_modules/
 .env
 phone-page/
+ios/web/
+ios/build/
+ios/*.xcodeproj/
