@@ -190,7 +190,7 @@ function draw() {
   const dead = !r.ok && !a.ok;
   $('status').innerHTML = dead
     ? '<h2>No prices could be loaded</h2>'
-    : `<h2>${pairs.length ? `Cheapest is ${esc(money(pairs[0].total))} to ${esc(city(pairs[0].a))}` : 'No trips found'}</h2><p class="hint">${pairs.length
+    : `<h2>${pairs.length ? `Cheapest is ${esc(money((list[0] || pairs[0]).total))} to ${esc(city((list[0] || pairs[0]).a))}` : 'No trips found'}</h2><p class="hint">${pairs.length
       ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult and can change before you book. ${a.enabled ? 'Aviasales prices can be up to two days old.' : 'Ryanair only; use “Compare airlines” on a trip to check the rest.'}`
       : 'Try a wider range, more nights, more home airports or different days.'}</p>`;
   if (bad.length) $('status').innerHTML += `<p class="warn">${esc(bad.join('. '))}. ${dead ? 'Check your internet connection, or turn off a VPN, and try again.' : 'Some cheaper trips may be missing.'}</p>`;
