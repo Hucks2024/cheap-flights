@@ -41,5 +41,5 @@ swap('<title>Cheap weekend flights</title>', `<title>Cheap weekend flights</titl
 swap('href="/style.css"', 'href="style.css"');
 swap('<script src="/app.js" type="module"></script>', '<script src="saved.js" type="module"></script>');
 swap('<header class="band">', '<div class="band saved"><p>Ryanair prices saved <span id="savedAt">…</span>. Check the price before you book.</p></div>\n<header class="band">');
-swap('</head>', '<style>#currency,label[for=currency],.token,label:has(#fresh),#tips dt:last-of-type,#tips dd:last-of-type{display:none}</style>\n</head>');
+swap('</head>', '<style>#currency,label[for=currency],#keys,label:has(#fresh),#tips dt:last-of-type,#tips dd:last-of-type{display:none}</style>\n</head>');
 writeFileSync(`${folder}/index.html`, html);

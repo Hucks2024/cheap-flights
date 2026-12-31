@@ -98,3 +98,11 @@ dl{max-width:75ch;margin:12px 0 0}dt{font-weight:600;margin-top:14px}dd{margin:0
 .live li{padding-block:4px}
 .live p{margin:4px 0}
 .saved .live{display:none}
+#more{background:#ffffff1a;border-radius:6px;padding:2px 14px}
+#more[open]{padding-bottom:16px}#more .field,#more .row{margin-top:16px}#more .row .field{margin-top:0}
+#more summary{list-style:none;font-weight:400}#more summary::-webkit-details-marker{display:none}
+#more summary u{font-weight:600;text-underline-offset:3px;white-space:nowrap}
+#more .check{flex-basis:100%}
+.been details+details{border-top:1px solid var(--line)}
+.been .token input{border:1px solid var(--line)!important}
+#tools summary{margin-top:8px}#tools .filters:first-of-type{margin-top:4px}

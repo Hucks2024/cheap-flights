@@ -49,27 +49,27 @@ function picker(id, key) {
     list.hidden = !q; input.setAttribute('aria-expanded', String(!!q));
     if (hits[at]) input.setAttribute('aria-activedescendant', `${id}-${hits[at]}`); else input.removeAttribute('aria-activedescendant');
   };
-  const add = (c) => { if (c && !s[key].includes(c)) s[key].push(c); input.value = ''; menu(); draw(); save(); drawIdeas(); };
+  const add = (c) => { if (c && !s[key].includes(c)) s[key].push(c); input.value = ''; menu(); draw(); save(); drawIdeas(); describe(); };
   input.oninput = () => { at = 0; menu(); };
   input.onkeydown = (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)); menu(); }
     else if (e.key === 'Enter' && input.value.trim()) { e.preventDefault(); add(hits[at]); }
     else if (e.key === 'Escape') { input.value = ''; menu(); }
-    else if (e.key === 'Backspace' && !input.value) { s[key].pop(); draw(); save(); }
+    else if (e.key === 'Backspace' && !input.value) { s[key].pop(); draw(); save(); describe(); }
   };
   input.onblur = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); };
   list.onpointerdown = (e) => { e.preventDefault(); add(e.target.closest('li')?.dataset.c); };
-  chips.onclick = (e) => { const c = e.target.dataset.c; if (c) { s[key] = s[key].filter((x) => x !== c); draw(); save(); drawIdeas(); input.focus(); } };
+  chips.onclick = (e) => { const c = e.target.dataset.c; if (c) { s[key] = s[key].filter((x) => x !== c); draw(); save(); drawIdeas(); describe(); input.focus(); } };
   draw();
   return draw;
 }
 const drawFrom = picker('from', 'from'), drawTo = picker('to', 'to'), drawHome = picker('home', 'home');
 $('quick').innerHTML = Object.keys(GROUPS).map((g) => `<button type="button">${g}</button>`).join('');
-$('quick').onclick = (e) => { const g = GROUPS[e.target.textContent]; if (g) { s.from = g.filter((c) => airports[c]); drawFrom(); save(); drawIdeas(); } };
+$('quick').onclick = (e) => { const g = GROUPS[e.target.textContent]; if (g) { s.from = g.filter((c) => airports[c]); drawFrom(); save(); drawIdeas(); describe(); } };
 
 const HOMES = { Birmingham: () => ['BHX'], 'Birmingham or London': () => ['BHX', ...GROUPS['All London']], 'Same as fly from': () => [] };
 $('homeQuick').innerHTML = Object.keys(HOMES).map((g) => `<button type="button">${g}</button>`).join('');
-$('homeQuick').onclick = (e) => { const g = HOMES[e.target.textContent]; if (g) { s.home = g(); drawHome(); save(); } };
+$('homeQuick').onclick = (e) => { const g = HOMES[e.target.textContent]; if (g) { s.home = g(); drawHome(); save(); describe(); } };
 
 // ---- countries already visited
 const names = new Intl.DisplayNames('en', { type: 'region' });
@@ -120,9 +120,26 @@ function show() {
   for (const id of ['days', 'backDays']) for (const b of $(id).children) b.setAttribute('aria-pressed', String(s[id].includes(+b.dataset.d)));
   $('kmOut').textContent = `${s.maxKm} km`; $('maxKm').disabled = !s.openJaw;
   document.querySelector('.range').classList.toggle('off', !s.openJaw);
+  describe();
+  $('keyState').textContent = s.serp.trim() && s.token.trim() ? 'on' : s.serp.trim() ? 'live checks on' : s.token.trim() ? 'in the list, live checks off' : 'off, tap to set up';
   $('kmHint').textContent = s.openJaw
     ? `Straight line between the two airports. The furthest is roughly ${ride(s.maxKm * 1.25)} by bus; allow longer to hitchhike.`
     : 'Only showing trips that fly in and out of the same airport.';
+}
+/** The usual rules as one plain sentence. */
+function describe() {
+  const list = (a) => new Intl.ListFormat('en-GB').format(a);
+  const spots = (codes) => { const all = GROUPS['All London'], whole = all.every((c) => codes.includes(c)); return list([...(whole ? ['London'] : []), ...codes.filter((c) => !whole || !all.includes(c)).map(city)]); };
+  const NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], order = (d) => [...d].sort((x, y) => (x || 7) - (y || 7)).map((d) => NAMES[d]);
+  const others = s.from.filter((c) => c !== 'BHX'), split = s.office && others.length && s.from.includes('BHX');
+  const early = s.days.filter((d) => d === 1 || d === 2), rest = s.days.filter((d) => d !== 1 && d !== 2);
+  const home = spots(s.home.length ? s.home : s.from) || '(choose an airport)';
+  let out;
+  if (!s.from.length) out = 'Choose where you fly from';
+  else if (s.mode === 'exact') out = `From ${split ? `${spots(others)}, or Birmingham on a Mon or Tue` : spots(s.from)}`;
+  else if (split) out = `From ${[rest.length && `${spots(others)} on ${list(order(rest))}`, early.length && `Birmingham on ${list(order(early))}`].filter(Boolean).join(', or ')}`;
+  else out = `From ${spots(s.from)} on ${list(order(s.days))}`;
+  $('plan').textContent = `${out}. Home to ${home}${s.mode === 'exact' ? '' : ` on ${list(order(s.backDays))}, ${s.minNights === s.maxNights ? s.minNights : `${s.minNights} to ${s.maxNights}`} nights`}.`;
 }
 function ride(km) { const h = Math.max(0.5, Math.round((km / 65) * 2) / 2); return h === 0.5 ? '30 min' : `${h} h`; }
 show();
@@ -158,7 +175,7 @@ async function search(query) {
     if (mine.signal.aborted) return;
     result = null;
     const msg = e instanceof TypeError ? 'Cannot reach the app. Check that it is still running, then try again.' : e.message;
-    if (e.form) { $('results').hidden = true; $('formError').textContent = msg; $('formError').hidden = false; }
+    if (e.form) { $('more').open = true; $('results').hidden = true; $('formError').textContent = msg; $('formError').hidden = false; }
     else $('status').innerHTML = `<p class="warn">${esc(msg)}</p>`;
   } finally { if (running === mine) { running = null; $('go').disabled = false; } }
 }
@@ -205,8 +222,8 @@ function card(t) {
   <div class="links">${sameBooking ? link(ryanairUrl(o.out, o.back), 'Book on Ryanair') : link(book(o.out), 'Book flight out') + link(book(o.back), 'Book flight back')}
   ${two ? link(`https://www.rome2rio.com/map/${encodeURIComponent(city(t.a))}/${encodeURIComponent(city(t.b))}`, 'Find a bus') : ''}</div>
   <div class="live" data-a="${t.a}" data-b="${t.b}">${liveBox(t)}</div>
-  <div class="links"><span>See for yourself:</span>${link(google(o.out), 'Google Flights out')}${link(google(o.back), 'Google Flights back')}</div>
-  <details><summary>${t.options.length > 1 ? 'Other dates and Skyscanner' : 'Check on Skyscanner'}</summary>
+  <details><summary>${t.options.length > 1 ? 'Other dates and websites' : 'Other websites'}</summary>
+  <div class="links">${link(google(o.out), 'Google Flights out')}${link(google(o.back), 'Google Flights back')}</div>
   <div class="links">${link(skyscanner(o.out), 'Skyscanner out')}${link(skyscanner(o.back), 'Skyscanner back')}</div>
   ${t.options.length > 1 ? `<table>${t.options.slice(1).map((x) => `<tr><td><b>${esc(money(x.total))}</b></td><td>${esc(day(x.out.dep))} to ${esc(day(x.back.dep))}</td><td>${link(book(x.out), 'Out')} ${link(book(x.back), 'Back')}</td></tr>`).join('')}</table>` : ''}
   </details></div></li>`;
@@ -236,7 +253,7 @@ $('trips').onclick = async (e) => {
     if (now && result.trips.includes(t)) now.innerHTML = liveBox(t);
   };
   if (!s.serp.trim()) {
-    $('more').open = true; $('serp').focus(); $('serp').scrollIntoView({ block: 'center' });
+    $('keys').open = true; $('serp').focus(); $('serp').scrollIntoView({ block: 'center' });
     return;
   }
   put({ busy: true });
@@ -268,7 +285,7 @@ function draw() {
   $('status').innerHTML = dead
     ? '<h2>No prices could be loaded</h2>'
     : `<h2>${pairs.length ? `Cheapest ${s.order !== 'price' && newOn(top.a, top.b).length ? 'new country' : 'trip'} is ${esc(money(top.total))}: ${esc(top.a === top.b ? city(top.a) : `${city(top.a)} and ${city(top.b)}`)}` : 'No trips found'}</h2><p class="hint">${pairs.length
-      ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult and can change before you book. ${a.enabled ? 'Ryanair is live. Other airlines are prices seen in the last few days, and many flights are missing. “Check live prices” looks at every airline now.' : 'Ryanair only; use “Check live prices” on a trip to check every airline.'}`
+      ? `${pairs.length} trips${found > trips.length ? ' (the cheapest of many)' : ''}. Prices are for one adult. ${a.enabled ? 'Ryanair is live; other airlines are from the last few days and some are missing. Tap “Check live prices” on a trip you like.' : 'This list is Ryanair, live. Tap “Check live prices” on a trip to try other airlines.'}`
       : 'Try a wider range, more nights, more home airports or different days.'}</p>`;
   if (bad.length) $('status').innerHTML += `<p class="warn">${esc(bad.join('. '))}. ${dead ? 'Check your internet connection, or turn off a VPN, and try again.' : 'Some cheaper trips may be missing.'}</p>`;
   $('tools').hidden = !pairs.length;
@@ -286,14 +303,17 @@ $('vibe').onclick = (e) => { if (e.target.dataset.v) { vibe = e.target.dataset.v
 $('moreTrips').onclick = () => { shown += 20; draw(); };
 
 // ---- ideas
+let allIdeas = false;
+$('moreIdeas').onclick = () => { allIdeas = true; drawIdeas(); };
 function drawIdeas() {
-  $('ideaList').innerHTML = routes.map((r, i) => [r, i, newOn(r.a, r.b)]).sort((x, y) => !!y[2].length - !!x[2].length).map(([r, i, fresh]) => `<li><button type="button" data-i="${i}"><b>${esc(city(r.a))} to ${esc(city(r.b))}</b>
+  $('moreIdeas').hidden = allIdeas;
+  $('ideaList').innerHTML = routes.map((r, i) => [r, i, newOn(r.a, r.b)]).sort((x, y) => !!y[2].length - !!x[2].length).slice(0, allIdeas ? undefined : 5).map(([r, i, fresh]) => `<li><button type="button" data-i="${i}"><b>${esc(city(r.a))} to ${esc(city(r.b))}</b>
   <span>${esc(r.text)}</span><small>${r.km[0]} km apart, ${places[r.a][1]}°C and ${places[r.b][1]}°C</small>${fresh.length ? `<em class="new">New: ${esc(fresh.map(country).join(' and '))}</em>` : ''}</button></li>`).join('');
 }
 drawBeen(); drawIdeas();
 $('ideaList').onclick = (e) => {
   const r = routes[e.target.closest('button')?.dataset.i]; if (!r) return;
-  if (!s.from.length) { $('formError').textContent = 'First choose where you fly from.'; $('formError').hidden = false; $('from').focus(); return; }
+  if (!s.from.length) { $('formError').textContent = 'First choose where you fly from.'; $('formError').hidden = false; $('more').open = true; $('from').focus(); return; }
   s.to = [r.a, r.b]; s.openJaw = true; s.maxKm = Math.max(s.maxKm, Math.ceil(r.km[0] / 25) * 25);
   $('openJaw').checked = true; $('maxKm').value = s.maxKm; kind = 'all'; vibe = 'any';
   drawTo(); show(); save(); search(query()); jump();

@@ -75,12 +75,15 @@ test('an after-work limit applies Monday to Thursday only', () => {
   const trips = (d, t) => combine(p, [f('STN', 'OPO', d.out, t)], [f('OPO', 'STN', d.back, '18:00')]).length;
   assert.deepEqual([trips(thu, '13:00'), trips(thu, '19:30'), trips(fri, '06:00')], [0, 1, 1]);
 });
-test('office option: Monday and Tuesday departures only from Birmingham', async () => {
+test('office option: Monday and Tuesday from Birmingham, other days never from there', async () => {
   const r = await search(plan(ask({ from: ['STN', 'BHX'], home: ['BHX'], days: [2, 3], backDays: [0], minNights: 4, maxNights: 5, office: true })));
   const outs = r.trips.flatMap((t) => t.options.map((o) => o.out));
   const tue = outs.filter((f) => new Date(f.dep.slice(0, 10)).getUTCDay() === 2);
   assert.ok(tue.length && tue.every((f) => f.from === 'BHX'));
-  assert.ok(outs.some((f) => f.from === 'STN'));
+  const wed = outs.filter((f) => new Date(f.dep.slice(0, 10)).getUTCDay() === 3);
+  assert.ok(wed.length && wed.every((f) => f.from === 'STN'));
+  const only = await search(plan(ask({ from: ['BHX'], home: ['BHX'], days: [3], backDays: [0], minNights: 4, maxNights: 4, office: true })));
+  assert.ok(only.trips.length, 'choosing only Birmingham still works on other days');
 });
 test('same home airport option', () => {
   const p = plan(ask({ from: ['STN', 'LTN'], sameHome: true })), { out, back } = p.dates[0];
